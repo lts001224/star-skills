@@ -1,4 +1,4 @@
-"""Star 5.0. GitHub -> pinned source -> generated QA project -> verified reports."""
+"""Star 5.5. GitHub -> pinned source -> generated QA project -> verified reports."""
 
 import argparse
 import hashlib
@@ -20,6 +20,7 @@ SKILL = Path(__file__).resolve().parents[1]
 ASSETS = SKILL / "assets"
 sys.path.insert(0, str(SKILL / "scripts"))
 import knowledge
+import design
 
 TOOL = SKILL / "scripts/star.py"
 
@@ -461,15 +462,21 @@ def install(qa):
         cmd([str(py), "-I", "-m", "pip", "install", "-r", "requirements.txt"], qa)
 
 
-def run(work, info):
+def run(work, info, *, direct=False):
     qa = work / "qa"
     info["phase"] = "dependencies"
-    install(qa)
+    secret = os.environ.pop("STAR_AUTH_VALUE", None) if direct else None
+    try:
+        install(qa)
+    finally:
+        if secret is not None:
+            os.environ["STAR_AUTH_VALUE"] = secret
     for action in ["inspect", "doctor", "plan", "run"]:
         info["phase"] = action
         with (work / (action + ".log")).open("wb") as log:
             proc = subprocess.run(
-                [sys.executable, "-I", TOOL, action, qa],
+                [sys.executable, "-I", TOOL, action, qa]
+                + (["--confirmed-target"] if direct and action == "run" else []),
                 cwd=qa,
                 stdout=subprocess.PIPE,
                 stderr=log,
@@ -480,6 +487,18 @@ def run(work, info):
         if action != "run" and proc.returncode:
             raise ValueError(data.get("error", action))
     info["result"] = data
+    reviewed = qa / "reviewed.json"
+    if reviewed.exists() and data.get("status") == "passed":
+        names = {
+            case.get("name")
+            for case in ET.parse(qa / "reports/junit.xml").iter("testcase")
+            if not any(case.find(x) is not None for x in ("skipped", "failure", "error"))
+        }
+        if any(
+            "test_reviewed_get[" + case["id"] + "]" not in names
+            for case in design.load(reviewed)["cases"]
+        ):
+            raise ValueError("Reviewed tests missing or skipped in JUnit")
     if not data.get("run_id") or data.get("process_exit_code") != proc.returncode:
         raise ValueError(data.get("error", "Missing fresh verified result"))
     if data.get("status") == "passed" and not (qa / "report.html").is_file():
@@ -508,6 +527,7 @@ def report(work, info):
         f'<a href="{p}">{label}</a>'
         for p, label in [
             ("analysis.json", "分析记录"),
+            ("design/index.html", "需求与测试设计"),
             ("qa/cases.json", "生成用例"),
             ("qa/report.html", "pytest 报告"),
             ("qa/reports/junit.xml", "JUnit"),
@@ -522,7 +542,7 @@ def report(work, info):
         details += '<h2><a href="knowledge/index.html">业务规则、源码定位与接口缺口 →</a></h2>'
     text = f"""<!doctype html><html lang="zh"><meta charset="utf-8"><title>Star QA · {esc(info["repository"])}</title>
     <style>body{{font:16px/1.7 system-ui;margin:4% auto;max-width:1000px;color:#183453;padding:1em;overflow-wrap:anywhere}}a{{color:#1167bd}}table{{width:100%;border-collapse:collapse}}td{{padding:8px;border-bottom:1px solid #ddd}}b{{color:#005bb5}}pre{{white-space:pre-wrap}}</style>
-    <b>STAR QA　/　5.0　·　{esc(info["status"])}</b><h1>{esc(info["repository"])}</h1>
+    <b>STAR QA　/　5.5　·　{esc(info["status"])}</b><h1>{esc(info["repository"])}</h1>
     <p>{esc(info.get("commit", ""))}　·　{esc(info.get("elapsed"))} 秒</p>
     <p>{esc(" / ".join(info.get("stack", [])))}　{esc(info.get("adapter", ""))}　生成 {esc(info.get("generated", 0))} 条</p>
     <h2>通过 {tests.get("passed", "—")}　失败 {tests.get("failed", "—")}　错误 {tests.get("errors", "—")}　跳过 {tests.get("skipped", "—")}</h2>
@@ -540,7 +560,13 @@ def main():
     parser.add_argument(
         "--local", action="store_true", help="Use the registered local Git checkout"
     )
+    parser.add_argument("--spec", type=Path)
+    parser.add_argument("--review", type=Path)
     args = parser.parse_args()
+    if args.spec and not args.review:
+        parser.error("Use intake.py to analyze a standalone specification")
+    if args.review and (not args.spec or args.analyze):
+        parser.error("Use --review with --spec and a registered suite")
     settings = Path.home() / ".codex/star-qa.json"
     default = (
         json.loads(settings.read_text(encoding="utf-8-sig"))["projects"]
@@ -601,6 +627,7 @@ def main():
             info.update(analyze(work / "source"))
             info["phase"] = "knowledge"
             knowledge.extract(work, info)
+            design.discover(work)
             if args.analyze:
                 info.update(status="analyzed", message="仅分析，未运行测试。")
                 code = 0
@@ -619,6 +646,24 @@ def main():
         if args.resume and (work / "qa/launch.json").is_file():
             http_adapter(work / "qa", info)
         if not args.analyze and code != 4:
+            if args.review:
+                entry = adapter_for(info["repository"], projects)
+                if not entry or info.get("adapter") != entry["suite"]:
+                    raise ValueError("A registered test suite is required")
+                ops = design.operations(design.load(args.spec))
+                design.report(
+                    work / "design",
+                    ops,
+                    json.loads((work / "design/requirements.json").read_text(encoding="utf8")),
+                    ["使用显式指定的接口契约"],
+                )
+                info["reviewed_cases"] = design.attach(
+                    work,
+                    ops,
+                    design.load(args.review),
+                    entry["tests"],
+                    entry["contracts"][0]["env"],
+                )
             knowledge.instrument(work)
             code = run(work, info)
     except Exception as exc:

@@ -2,11 +2,20 @@
 
 用于软件测试和质量分析的 Codex 技能库。
 
-## Star Automation Testing · v5.0.0
+## Star Automation Testing · v5.5.0
 
 [技能说明](skills/star-automation-testing/SKILL.md) · [仓库接入](skills/star-automation-testing/references/github.md) · [业务分析](skills/star-automation-testing/references/knowledge.md) · [本地适配器](skills/star-automation-testing/references/adapters.md)
 
 分析 GitHub 项目技术栈，生成测试工程，在本地运行 pytest，核验 JUnit 和 HTML 报告。支持静态网站检查、HTTP 契约测试、浏览器回归和 Spring 源码分析。附带 Star Test Framework 2.1.0 Python wheel。
+
+## V5.5 新增能力
+
+[文档导入、测试设计与环境接入指南](skills/star-automation-testing/references/intake.md)
+
+- 导入 Swagger 2.0 与 OpenAPI 3.0/3.1 常用结构，分析 Markdown、TXT 和 DOCX 需求。
+- 生成边界值、等价类、判定表和可审阅的 GET 用例草稿。
+- 使用已有测试环境验证明确选中的只读 GET，支持 Bearer、Basic、Cookie 和 API Key。仅使用已提供的凭据。
+- JSON 无额外解析依赖，YAML 需在运行入口的 Python 环境中安装 PyYAML 6.x。
 
 ## 安装
 

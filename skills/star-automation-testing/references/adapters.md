@@ -1,6 +1,6 @@
 # V4 项目接入与复用
 
-Skill 5.0.0 使用 Star Test Framework 2.1.0。用户指定已有项目时可以离线运行已注册的 Git 工作副本。
+Skill 5.5.0 使用 Star Test Framework 2.1.0。用户指定已有项目时可以离线运行已注册的 Git 工作副本。
 
 ~~~powershell
 $tool = "$HOME/.codex/skills/star-automation-testing/scripts/github.py"

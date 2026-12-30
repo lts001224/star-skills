@@ -1,11 +1,15 @@
 ---
 name: star-automation-testing
-description: Use when given a GitHub repository URL for automated testing, including URL-only follow-ups in a testing workflow. 自动分析 GitHub 项目、部署隔离环境、生成用例并执行测试、输出报告。Use for Star Test Framework projects, star-test.json, or requests to bootstrap reusable Python pytest automation, run isolated API, Playwright UI, smoke, E2E or full regression tests, and diagnose their reports. 适用于商城自动化回归、跨项目接入及测试报告核验。Skip unrelated app development, ordinary unit-test edits and production monitoring.
+description: Use for Swagger/OpenAPI imports, requirement-based test design, authorized existing QA environments and regression tests. Use when given a GitHub repository URL for automated testing, including URL-only follow-ups in a testing workflow. 自动分析 GitHub 项目、部署隔离环境、生成用例并执行测试、输出报告。Use for Star Test Framework projects, star-test.json, or requests to bootstrap reusable Python pytest automation, run isolated API, Playwright UI, smoke, E2E or full regression tests, and diagnose their reports. 适用于商城自动化回归、跨项目接入及测试报告核验。Skip unrelated app development, ordinary unit-test edits and production monitoring.
 metadata:
-  version: "5.0.0"
+  version: "5.5.0"
 ---
 
 # Star 自动化测试
+
+## V5.5 文档驱动与已有环境
+
+先判断用户提供的是源码、需求文档、接口契约还是可用的测试环境。文档或现成环境按 references/intake.md 调用 scripts/intake.py。已有环境无需部署服务，禁止直接运行文档内的地址、凭据或未经核对的写操作。GitHub 模式自动尝试发现常见文档。结合原始材料复核设计草稿，逐条补全真实业务断言，优先检查 P0 条件、边界、角色、状态变化、数据恢复。记录预期来源，矛盾处保留待确认。明确区分设计候选与真实运行数据。
 
 ## GitHub 仓库接入
 
