@@ -2,10 +2,14 @@
 name: star-automation-testing
 description: Use for Swagger/OpenAPI imports, requirement-based test design, authorized existing QA environments and regression tests. Use when given a GitHub repository URL for automated testing, including URL-only follow-ups in a testing workflow. 自动分析 GitHub 项目、部署隔离环境、生成用例并执行测试、输出报告。Use for Star Test Framework projects, star-test.json, or requests to bootstrap reusable Python pytest automation, run isolated API, Playwright UI, smoke, E2E or full regression tests, and diagnose their reports. 适用于商城自动化回归、跨项目接入及测试报告核验。Skip unrelated app development, ordinary unit-test edits and production monitoring.
 metadata:
-  version: "5.5.0"
+  version: "6.0.0-alpha.1"
 ---
 
 # Star 自动化测试
+
+## V6 第一阶段（本地预览）
+
+离线分析已有报告时使用 scripts/gaps.py，详见 references/gaps.md。只生成补测计划和候选用例，不启动服务、不自动执行。
 
 ## V5.5 文档驱动与已有环境
 
@@ -45,3 +49,4 @@ Spring 业务分析与覆盖检查先读 references/knowledge.md。github.py 自
 执行后以工具退出码、新 run_id、结果状态和 JUnit 计数为准。用 python -I <tool> summary <root> 查看上次报告。详细格式见 references/contract.md。未执行、全部跳过、收集错误、启动失败、数据校验失败必须明确说明。不要将旧报告算作本轮。
 
 返回范围、通过/失败/错误/跳过、耗时、清理校验及可打开的产物。失败时从首个异常、请求日志、后端日志、截图区分环境、脚本、数据和业务问题，区分证据和假设。不要降低断言、屏蔽失败、泄露令牌或隐私。仅按用户要求修改和推送；修复后重跑相关范围。
+
