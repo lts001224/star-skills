@@ -1,0 +1,40 @@
+# Star Skills
+
+用于软件测试和质量分析的 Codex 技能库。
+
+## Star Automation Testing · v5.0.0
+
+[技能说明](skills/star-automation-testing/SKILL.md) · [仓库接入](skills/star-automation-testing/references/github.md) · [业务分析](skills/star-automation-testing/references/knowledge.md) · [本地适配器](skills/star-automation-testing/references/adapters.md)
+
+分析 GitHub 项目技术栈，生成测试工程，在本地运行 pytest，核验 JUnit 和 HTML 报告。支持静态网站检查、HTTP 契约测试、浏览器回归和 Spring 源码分析。附带 Star Test Framework 2.1.0 Python wheel。
+
+## 安装
+
+准备 Git 和 Python 3.10+。Spring 分析另需 JDK 17+，可通过 STAR_JDK 指定 JDK 根目录。浏览器和数据库依赖按具体项目安装。
+
+~~~powershell
+git clone https://github.com/lts001224/star-skills.git
+$dest = Join-Path $HOME '.codex/skills/star-automation-testing'
+if (Test-Path $dest) { throw '已安装，请先备份并核对本地版本' }
+New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
+Copy-Item -Recurse ./star-skills/skills/star-automation-testing $dest
+~~~
+
+在 Codex 新会话中使用以下提示，将示例地址换成有权测试的仓库。
+
+~~~text
+使用 $star-automation-testing 分析 https://github.com/owner/repo 并在本地生成和执行测试，输出测试报告。
+~~~
+
+只分析时也可以在同一 PowerShell 会话执行以下命令。
+
+~~~powershell
+python -I "$dest/scripts/github.py" https://github.com/owner/repo --analyze
+~~~
+
+## 使用范围
+
+- 默认输出到用户目录 StarQA/Star-Runs，可用 --output 指定目录。
+- 遇到 needs_adapter 时由 Codex 继续审阅、编写适配配置并恢复执行。仓库不包含业务项目、部署产物或本机注册配置。使用 --local 需另行注册。
+- 接口调用统计只涵盖框架 HTTP 客户端。业务规则需结合需求复核，候选分支不能直接当作漏测缺陷。
+- 仅在授权环境运行。安装依赖和执行测试可能运行第三方代码，请先审阅。虚拟环境不提供安全沙箱。

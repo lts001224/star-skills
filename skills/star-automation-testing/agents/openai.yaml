@@ -1,0 +1,4 @@
+interface:
+  display_name: "Star 自动化测试 5.0"
+  short_description: "从 GitHub 仓库分析项目、部署本地环境、生成并运行测试、核验报告"
+  default_prompt: "使用 $star-automation-testing 从我提供的 GitHub 地址完成项目分析、隔离部署、用例生成、回归测试和报告交付。"
