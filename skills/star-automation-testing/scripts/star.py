@@ -133,7 +133,7 @@ def select_args(profiles, profile, layer):
     return ["-m", expression]
 
 
-def execute(options):
+def execute(options, *, selected_nodes=None):
     root = options.root.resolve()
     action = options.command
     if options.layer:
@@ -159,8 +159,14 @@ def execute(options):
         )
         require(probe.returncode == 0, "Install Star Test Framework in this interpreter")
         return json.loads(probe.stdout), 0
-    args = select_args(manifest["profiles"], options.profile, options.layer)
-    selection = {"profile": options.profile}
+    if selected_nodes is not None:
+        require(selected_nodes and not options.layer, "Invalid incremental selection")
+        require(manifest["isolation"] == "ephemeral", "Impact runs require ephemeral isolation")
+        args = selected_nodes
+        selection = {"profile": "impact", "nodes": args}
+    else:
+        args = select_args(manifest["profiles"], options.profile, options.layer)
+        selection = {"profile": options.profile}
     if options.layer:
         selection.update(layer=options.layer, marker=args[1])
     if manifest["runner"] == "project":

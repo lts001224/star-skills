@@ -2,7 +2,7 @@
 name: star-automation-testing
 description: Use for Swagger/OpenAPI imports, requirement-based test design, authorized existing QA environments and regression tests. Use when given a GitHub repository URL for automated testing, including URL-only follow-ups in a testing workflow. 自动分析 GitHub 项目、部署隔离环境、生成用例并执行测试、输出报告。Use for Star Test Framework projects, star-test.json, or requests to bootstrap reusable Python pytest automation, run isolated API, Playwright UI, smoke, E2E or full regression tests, and diagnose their reports. 支持需求评审、每日冒烟、按变更选测、只读报告及前端交互验证。适用于商城自动化回归、跨项目接入及测试报告核验。Skip unrelated app development, ordinary unit-test edits and production monitoring.
 metadata:
-  version: "6.0.0-alpha.2"
+  version: "6.0.0-alpha.3"
 ---
 
 # Star 自动化测试
@@ -27,7 +27,9 @@ metadata:
 - 对已有工程先 inspect，按下文检查后用 plan 检查选取条件。组合示例为 python -I "<tool>" plan "<root>" --profile smoke --layer api。仅支持两个标准 -m 标记分组的交集，api 组合排除 ui。计划不代表已选中或执行用例。组合失败不得拆成两次运行。
 - 新仓库仅在明确要求完整接入测试或此前已约定链接触发完整流程时使用下方 GitHub 全流程。普通仓库调研按只分析处理。
 
-## V6 第一阶段（本地预览）
+## V6 变更回归与补测（本地预览）
+
+分析 Git 变更、按需求补测或增量回归时读 [变更选测](references/impact.md)。使用测试仓库 impact-rules.json 关联业务规则与 pytest 函数，先运行 scripts/impact.py plan。首次接入先建立并复核映射。用户只要求分析时停在计划。执行需明确测试范围、隔离环境与目标构建；报告单列未映射文件、缺口与待评审条件。
 
 离线分析已有报告时使用 scripts/gaps.py，详见 references/gaps.md。只生成补测计划和候选用例，不启动服务、不自动执行。
 
