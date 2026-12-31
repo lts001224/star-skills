@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Star 自动化测试 · V8.1 RC1 使用手册</title>
+<title>Star 自动化测试 · V9.0 RC1 使用手册</title>
 <style>
 *{box-sizing:border-box}body{background:#f1f5f7;color:#162e40;font:16px/1.65 system-ui,"Microsoft YaHei";margin:0}main{max-width:990px;padding:32px 20px 80px;margin:auto}header{background:#102f40;color:white;padding:26px 30px;border-radius:18px}header small{color:#99dfd5;letter-spacing:1.5px}h1{font-size:clamp(23px,4vw,34px);margin:6px 0}h2{font-size:20px;margin:22px 0 10px}p{margin:6px 0}header p{color:#e2eef2}details,article{background:white;border:1px solid #dce6ea;border-radius:14px;margin:12px 0;padding:16px 22px}summary{cursor:pointer;font-weight:650}li{margin:6px 0}ul{padding-left:20px}nav{background:#f1f5f7;padding:12px 0 6px;position:sticky;top:0}input,button{font:inherit;border:1px solid #ccd9de;background:white;color:inherit;border-radius:9px;padding:7px 13px}input{width:100%;padding:11px 14px}button{cursor:pointer;font-size:14px;margin:7px 5px 0 0}button:hover{border-color:#09695d}button[aria-pressed=true],.copy{background:#07695e;color:white;border-color:#07695e}small,.hint{color:#506779;font-size:14px}.key{color:#07695e;font-weight:600}h3{margin:0 0 5px;font-size:19px}pre{font:15px/1.75 system-ui;white-space:pre-wrap;background:#eef6f5;border-left:3px solid #559e97;padding:12px 14px;margin:10px 0 2px;user-select:all}code,article,pre{overflow-wrap:anywhere}code{font-size:14px}article small{display:block}a{color:#075f76}footer{margin-top:25px}@media(max-width:580px){nav{position:static}main{padding:12px}article,header{padding:15px}}@media print{nav,button{display:none}article{break-inside:avoid}body{background:white}}
 
@@ -10,7 +10,7 @@ header h1{margin:0}article ul{list-style:none;padding:0;font-size:14px;color:#45
 </style>
 <main>
 <!-- Generated from docs/使用手册.md by tools/build_manual.py -->
-<header><h1>Star 自动化测试 · V8.1 RC1 使用手册</h1>
+<header><h1>Star 自动化测试 · V9.0 RC1 使用手册</h1>
 <p>选择场景，复制对应提示词，替换〈占位内容〉。每次在新对话中只粘贴需要的那一段。</p>
 </header>
 <details><summary>如何限制读取范围</summary>
@@ -36,7 +36,25 @@ header h1{margin:0}article ul{list-style:none;padding:0;font-size:14px;color:#45
 </details>
 <nav><input type="search" aria-label="搜索功能" placeholder="搜索模块、关键词、文件或命令，例如 只分析、smoke、微信、P0"><div id="filters"></div><small id="count" aria-live="polite"></small></nav>
 <section><h2>接入</h2>
-<article><h3>新项目调研</h3>
+<article><h3>项目索引与新会话恢复</h3>
+<p>首次用 init 生成项目清单，按模块补充摘要、需求文件和依赖，核对后用 accept 保存。以后给出测试项目路径即可继续。项目资产保存在本机测试项目 .star/，默认忽略提交。共享前审查内容并重新配置源码路径。</p>
+<ul>
+<li><strong>调用关键词</strong>　建立索引、继续项目、复用分析、检查过期、恢复待办</li>
+<li><strong>按需读取</strong>　<code>references/project.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>project.py context --root QA --module ID</code>，不清楚模块 ID 先用 list。</li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing 继续〈测试项目路径〉的〈模块〉。复用已审核基线，只列变化、依赖和待办，暂不执行。
+</code></pre>
+</article><article><h3>需求到自动化追溯</h3>
+<p>在项目清单登记 cases.json 和经核对的 links。按模块内 ID 或 pytest 节点双向查找。脚本存在不代表断言完整，历史结果不作为本次通过。新文件、未登记依赖和需求语义仍需评审。</p>
+<ul>
+<li><strong>调用关键词</strong>　需求追溯、用例关联、未自动化、反查脚本</li>
+<li><strong>按需读取</strong>　<code>references/project.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>project.py trace --root QA --module ID --id 用例编号</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing 在〈测试项目路径〉追溯〈模块〉的〈需求或用例编号〉，列自动化脚本、断言缺口和历史证据，不重跑。
+</code></pre>
+</article><article><h3>新项目调研</h3>
 <p>输入仓库地址，输出架构、接口与接入建议。默认入口针对默认分支，指定版本需另核对。</p>
 <ul>
 <li><strong>调用关键词</strong>　GitHub、只分析、架构、接口清单</li>

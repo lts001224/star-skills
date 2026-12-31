@@ -1,4 +1,4 @@
 interface:
-  display_name: "Star 自动化测试 8.1 RC1"
+  display_name: "Star 自动化测试 9.0 RC1"
   short_description: "按需执行 API、Web、Android 和微信小程序测试，核验业务场景"
   default_prompt: "使用 $star-automation-testing 识别本次测试目标和范围，按指定场景处理。未指定动作时先给出分层测试计划。"
