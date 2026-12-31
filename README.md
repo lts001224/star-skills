@@ -2,10 +2,11 @@
 
 用于软件测试和质量分析的 Codex 技能库。
 
-## V6.0 alpha.3 本地预览
+## V8.0 RC1 · 本地候选版
 
 用 `$star-automation-testing` 加项目和目标即可调用。[八个场景与示例](skills/star-automation-testing/SKILL.md) 支持分开分析、设计、生成、执行和汇总。[增量回归](skills/star-automation-testing/references/impact.md) 依据项目维护的规则映射选择测试函数，并核对 JUnit。首次建立映射和业务断言仍需评审。
 
+- “按最近一次提交回归，检查订单等下游模块，给出 P0 证据和剩余风险。” 见[规则知识库和质量评审](skills/star-automation-testing/references/quality.md)。
 - “只评审这份下单需求，按 API、UI 和 E2E 列用例，不执行。”
 - “商城只跑接口冒烟。” 先检查 `star.py plan <root> --profile smoke --layer api`，匹配 `smoke and api and not ui`。
 - “只看指定批次报告，列出未验证的 P0 规则。” 不重跑。

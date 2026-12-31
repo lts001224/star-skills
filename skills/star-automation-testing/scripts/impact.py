@@ -12,6 +12,7 @@ from pathlib import Path
 
 star = runpy.run_path(str(Path(__file__).with_name("star.py")))
 require = star["require"]
+quality = runpy.run_path(str(Path(__file__).with_name("quality.py")))
 
 
 def git(repo, *args):
@@ -119,6 +120,7 @@ def plan(repo, root, base, target, mapping):
         == git(repo, "rev-list", "--max-parents=0", target).splitlines()[0],
         "Wrong source repository",
     )
+    chosen = quality["scope"](mapping["rules"], changed)
     rules, matched, nodes, ids = [], set(), set(), set()
     for r in mapping["rules"]:
         require(
@@ -131,7 +133,7 @@ def plan(repo, root, base, target, mapping):
             "Expected lists",
         )
         files = sorted(changed.intersection(r["files"]))
-        if not files:
+        if r["id"] not in chosen:
             continue
         matched.update(files)
         anchor = r["anchor"]
@@ -162,6 +164,7 @@ def plan(repo, root, base, target, mapping):
             dict(
                 r,
                 changed=files,
+                via=chosen[r["id"]],
                 lines=hits,
                 selected=available,
                 missing=missing,
@@ -169,6 +172,8 @@ def plan(repo, root, base, target, mapping):
             )
         )
     return {
+        "project": mapping["project"],
+        "source": mapping["source"],
         "base": base,
         "target": target,
         "changed": sorted(changed),
@@ -265,6 +270,7 @@ def publish(report, out):
         lines.append(
             f"- {item['kind']} · `{item['file']}:{item['line']}` · {item['check']}"
         )
+    report["quality"] = quality["render"](report, out)
     (out / "impact.md").write_text("\n".join(lines), encoding="utf8")
     (out / "impact.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf8"
@@ -278,15 +284,21 @@ def main():
         p.add_argument("--" + key, type=Path, required=True)
     p.add_argument("--base", required=True)
     p.add_argument("--target", required=True)
+    p.add_argument("--previous", type=Path)
     p.add_argument("--built-commit")
     p.add_argument("--python", type=Path)
     p.set_defaults(adapter="scripts/run_local.py", layer=None, confirmed_target=False)
     a = p.parse_args()
     a.root = a.root.resolve()
-    report = plan(
-        a.repo, a.root, a.base, a.target, json.loads(a.mapping.read_text("utf-8-sig"))
-    )
+    mapping = json.loads(a.mapping.read_text("utf-8-sig"))
+    previous = json.loads(a.previous.read_text("utf-8-sig")) if a.previous else None
+    report = plan(a.repo, a.root, a.base, a.target, mapping)
+    report["delta"] = quality["knowledge"](mapping, previous)
+    report["test_hashes"] = quality["evidence"](a.root, report["nodes"])
     a.output.mkdir(parents=True)
+    (a.output / "knowledge.json").write_text(
+        json.dumps(mapping, ensure_ascii=False, indent=2), encoding="utf8"
+    )
     publish(report, a.output)
     if a.command == "run":
         require(
@@ -299,12 +311,16 @@ def main():
             result.get("tests") and result.get("status") in ("passed", "failed"),
             "Invalid run; inspect runner logs",
         )
+        require(
+            report["test_hashes"] == quality["evidence"](a.root, report["nodes"]),
+            "Test file changed during execution",
+        )
         report["result"] = result
         reconcile(report, a.root / "reports/junit.xml")
         publish(report, a.output)
         if code:
             return code
-        if not report["mapped_checks_passed"]:
+        if not report["mapped_checks_passed"] or report["quality"]["verdict"] == "阻塞":
             return 4
     print(a.output / "impact.md")
     return 0
