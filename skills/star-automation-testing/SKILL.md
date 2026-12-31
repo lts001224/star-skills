@@ -1,11 +1,31 @@
 ---
 name: star-automation-testing
-description: Use for Swagger/OpenAPI imports, requirement-based test design, authorized existing QA environments and regression tests. Use when given a GitHub repository URL for automated testing, including URL-only follow-ups in a testing workflow. 自动分析 GitHub 项目、部署隔离环境、生成用例并执行测试、输出报告。Use for Star Test Framework projects, star-test.json, or requests to bootstrap reusable Python pytest automation, run isolated API, Playwright UI, smoke, E2E or full regression tests, and diagnose their reports. 适用于商城自动化回归、跨项目接入及测试报告核验。Skip unrelated app development, ordinary unit-test edits and production monitoring.
+description: Use for Swagger/OpenAPI imports, requirement-based test design, authorized existing QA environments and regression tests. Use when given a GitHub repository URL for automated testing, including URL-only follow-ups in a testing workflow. 自动分析 GitHub 项目、部署隔离环境、生成用例并执行测试、输出报告。Use for Star Test Framework projects, star-test.json, or requests to bootstrap reusable Python pytest automation, run isolated API, Playwright UI, smoke, E2E or full regression tests, and diagnose their reports. 支持需求评审、每日冒烟、按变更选测、只读报告及前端交互验证。适用于商城自动化回归、跨项目接入及测试报告核验。Skip unrelated app development, ordinary unit-test edits and production monitoring.
 metadata:
-  version: "6.0.0-alpha.1"
+  version: "6.0.0-alpha.2"
 ---
 
 # Star 自动化测试
+
+## 先识别动作与范围
+
+先识别用户要分析、设计、生成、执行还是汇总，再按下表读取对应场景。示例中的操作和路径不能替代用户授权。用户明确限制优先于默认流程，多个任务按顺序处理，分别记录结果。
+
+| 用户说 | 场景 | 默认范围 |
+|---|---|---|
+| 这个仓库先调研一下 | [新项目调研](scenarios/project-analysis.md) | 分析 |
+| 评审需求，写用例 | [需求评审](scenarios/requirement-review.md) | 设计 |
+| 用 Swagger 搭接口工程 | [Swagger / OpenAPI](scenarios/api-testing.md) | 生成 API |
+| 今天只跑接口冒烟 | [每日冒烟](scenarios/smoke-testing.md) | 执行 smoke |
+| 按这次改动回归 | [变更回归](scenarios/regression-testing.md) | 辅助选测 |
+| 汇总昨晚的报告 | [测试总结](scenarios/quality-report.md) | 只读 |
+| 验证购物车页面交互 | [前端交互专项](scenarios/ui-testing.md) | 浏览器 UI |
+| 验证下单到查单链路 | [端到端专项](scenarios/e2e-testing.md) | 端到端 |
+
+- “只分析、只设计、只生成、不执行、仅看报告”均不部署、不收集 pytest、不发业务请求、不启动项目。只读报告也不修改源报告。材料类型不决定是否执行。
+- API 验证服务规则，UI 验证浏览器表现，E2E 描述跨模块流程，可通过接口或浏览器完成。数据库只作已授权的只读校验。未指定层次时，设计任务给出分层建议，执行任务沿用明确的项目分组。目标或范围无法确定时先澄清，不默认 full。
+- 对已有工程先 inspect，按下文检查后用 plan 检查选取条件。组合示例为 python -I "<tool>" plan "<root>" --profile smoke --layer api。仅支持两个标准 -m 标记分组的交集，api 组合排除 ui。计划不代表已选中或执行用例。组合失败不得拆成两次运行。
+- 新仓库仅在明确要求完整接入测试或此前已约定链接触发完整流程时使用下方 GitHub 全流程。普通仓库调研按只分析处理。
 
 ## V6 第一阶段（本地预览）
 
@@ -17,7 +37,7 @@ metadata:
 
 ## GitHub 仓库接入
 
-用户提供 GitHub 项目进行测试，或在已约定的自动化测试流程中只发送仓库链接时，先读 references/github.md，执行 python -I "<skill>/scripts/github.py" "<仓库地址>"。遇到 needs_adapter 时继续分析源码并完成适配，随后执行 --resume。只要求分析时加 --analyze。未指定其他操作时不推送代码。
+用户明确要求 GitHub 项目完整接入测试，或在已约定的自动化测试流程中只发送仓库链接时，先读 references/github.md，执行 python -I "<skill>/scripts/github.py" "<仓库地址>"。遇到 needs_adapter 时继续分析源码并完成适配，随后执行 --resume。只要求分析时加 --analyze。未指定其他操作时不推送代码。
 
 以用户指定范围为准。先区分“查看报告”“执行回归”“新建项目”“补充用例”。查看已有结果时不启动测试。所有命令中的 <tool> 指本技能目录下的 scripts/star.py，<root> 是目标测试仓库根目录，不是业务后端目录。使用 Python 3.10+，路径有空格时加引号。
 
@@ -37,7 +57,7 @@ Spring 业务分析与覆盖检查先读 references/knowledge.md。github.py 自
 
 ## 运行
 
-将全量、冒烟、接口、浏览器、跨页流程对应到 full、smoke、api、ui、e2e。以实际 profiles 为准，用户只要求子集时不得自动扩大。先用 python -I <tool> plan <root> --profile full 检查参数，将 full 换成用户选择。确认运行目标可信、操作在授权范围内后执行同样参数的 run。执行测试用例或收集 pytest 都会执行项目代码。
+将全量、冒烟、接口、浏览器、端到端流程对应到 full、smoke、api、ui、e2e。以实际 profiles 为准，用户只要求子集时不得自动扩大。先用 python -I <tool> plan <root> --profile full 检查参数，将 full 换成用户选择。确认运行目标可信、操作在授权范围内后执行同样参数的 run。执行测试用例或收集 pytest 都会执行项目代码。
 
 - pytest 项目使用框架执行器。project 项目默认使用 scripts/run_local.py，按项目文档可传 --adapter 相对路径。仅对使用 run_suite 的 Python 适配器调用此入口。
 - 默认只运行 ephemeral 临时环境。其他隔离模式需核对环境、写入和清理范围，已获相应授权后传 --confirmed-target。不要将开发库或生产库当测试库。不要关闭正在使用的商城服务或修改其登录配置。

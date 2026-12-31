@@ -2,6 +2,14 @@
 
 用于软件测试和质量分析的 Codex 技能库。
 
+## V6.0 alpha.2 本地预览
+
+用 `$star-automation-testing` 加项目和目标即可调用。[八个场景与示例](skills/star-automation-testing/SKILL.md) 支持分开分析、设计、生成、执行和汇总。变更选测仍由 Codex 辅助判断。
+
+- “只评审这份下单需求，按 API、UI 和 E2E 列用例，不执行。”
+- “商城只跑接口冒烟。” 先检查 `star.py plan <root> --profile smoke --layer api`，匹配 `smoke and api and not ui`。
+- “只看指定批次报告，列出未验证的 P0 规则。” 不重跑。
+
 ## Star Automation Testing · v5.5.0
 
 [技能说明](skills/star-automation-testing/SKILL.md) · [仓库接入](skills/star-automation-testing/references/github.md) · [业务分析](skills/star-automation-testing/references/knowledge.md) · [本地适配器](skills/star-automation-testing/references/adapters.md)

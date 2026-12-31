@@ -113,9 +113,31 @@ def summary(root, previous=None):
     return data, code
 
 
+def select_args(profiles, profile, layer):
+    require(profile in profiles, "Unknown profile; inspect the manifest first")
+    if not layer:
+        return profiles[profile]
+    require(
+        (profile == "smoke" and layer in ("api", "ui", "e2e"))
+        or (profile == "e2e" and layer in ("api", "ui")),
+        "Use smoke with api/ui/e2e or e2e with api/ui",
+    )
+    for marker in (profile, layer):
+        require(
+            profiles.get(marker) == ["-m", marker],
+            f"Expected a simple -m {marker} profile; cannot safely combine custom arguments",
+        )
+    expression = f"{profile} and {layer}"
+    if layer == "api":
+        expression += " and not ui"
+    return ["-m", expression]
+
+
 def execute(options):
     root = options.root.resolve()
     action = options.command
+    if options.layer:
+        require(action in ("plan", "run"), "--layer only applies to plan and run")
     if action == "init":
         return initialize(root), 0
     if action == "summary":
@@ -137,8 +159,10 @@ def execute(options):
         )
         require(probe.returncode == 0, "Install Star Test Framework in this interpreter")
         return json.loads(probe.stdout), 0
-    require(options.profile in manifest["profiles"], "Unknown profile; inspect the manifest first")
-    args = manifest["profiles"][options.profile]
+    args = select_args(manifest["profiles"], options.profile, options.layer)
+    selection = {"profile": options.profile}
+    if options.layer:
+        selection.update(layer=options.layer, marker=args[1])
     if manifest["runner"] == "project":
         adapter = (root / options.adapter).resolve()
         require(
@@ -151,7 +175,7 @@ def execute(options):
     if action == "plan":
         return dict(
             project=manifest["project"],
-            profile=options.profile,
+            **selection,
             command=command,
             isolation=manifest["isolation"],
             cwd=str(root),
@@ -165,9 +189,7 @@ def execute(options):
     proc = subprocess.run(command, cwd=root, stdout=sys.stderr)
     require(path.is_file(), "Runner did not generate a summary")
     data, code = summary(root, previous)
-    data.update(
-        project=manifest["project"], profile=options.profile, process_exit_code=proc.returncode
-    )
+    data.update(project=manifest["project"], **selection, process_exit_code=proc.returncode)
     if proc.returncode != code:
         data.update(status="error", error="Process and report exit codes disagree")
         return data, 3
@@ -179,6 +201,7 @@ def main():
     parser.add_argument("command", choices=("init", "inspect", "plan", "doctor", "run", "summary"))
     parser.add_argument("root", type=Path)
     parser.add_argument("--profile", default="full")
+    parser.add_argument("--layer", choices=("api", "ui", "e2e"), help="Narrow smoke or e2e")
     parser.add_argument("--python", type=Path)
     parser.add_argument("--adapter", default="scripts/run_local.py")
     parser.add_argument("--confirmed-target", action="store_true")
