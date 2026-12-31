@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<style>
+*{box-sizing:border-box}body{background:#f1f5f7;color:#162e40;font:16px/1.65 system-ui,"Microsoft YaHei";margin:0}main{max-width:990px;padding:32px 20px 80px;margin:auto}header{background:#102f40;color:white;padding:26px 30px;border-radius:18px}header small{color:#99dfd5;letter-spacing:1.5px}h1{font-size:clamp(23px,4vw,34px);margin:6px 0}h2{font-size:20px;margin:22px 0 10px}p{margin:6px 0}header p{color:#e2eef2}details,article{background:white;border:1px solid #dce6ea;border-radius:14px;margin:12px 0;padding:16px 22px}summary{cursor:pointer;font-weight:650}li{margin:6px 0}ul{padding-left:20px}nav{background:#f1f5f7;padding:12px 0 6px;position:sticky;top:0}input,button{font:inherit;border:1px solid #ccd9de;background:white;color:inherit;border-radius:9px;padding:7px 13px}input{width:100%;padding:11px 14px}button{cursor:pointer;font-size:14px;margin:7px 5px 0 0}button:hover{border-color:#09695d}button[aria-pressed=true],.copy{background:#07695e;color:white;border-color:#07695e}small,.hint{color:#506779;font-size:14px}.key{color:#07695e;font-weight:600}h3{margin:0 0 5px;font-size:19px}pre{font:15px/1.75 system-ui;white-space:pre-wrap;background:#eef6f5;border-left:3px solid #559e97;padding:12px 14px;margin:10px 0 2px;user-select:all}code,article,pre{overflow-wrap:anywhere}code{font-size:14px}article small{display:block}a{color:#075f76}footer{margin-top:25px}@media(max-width:580px){nav{position:static}main{padding:12px}article,header{padding:15px}}@media print{nav,button{display:none}article{break-inside:avoid}body{background:white}}
+
+header h1{margin:0}article ul{list-style:none;padding:0;font-size:14px;color:#456174}article li:first-child{color:#07695e}article pre code{font:inherit}
+</style>
+<main>
+<!-- Generated from docs/使用手册.md by tools/build_manual.py -->
+{{overview}}
+<nav><input type="search" aria-label="搜索功能" placeholder="搜索模块、关键词、文件或命令，例如 只分析、smoke、微信、P0"><div id="filters"></div><small id="count" aria-live="polite"></small></nav>
+{{sections}}
+</main>
+<script>
+const groups = [...document.querySelectorAll('main > section')];
+const filters = document.querySelector('#filters');
+const search = document.querySelector('input');
+const count = document.querySelector('#count');
+const entries = [...document.querySelectorAll('article')];
+let selected = '全部';
+
+function filter() {
+  const terms = search.value.trim().toLowerCase().split(/\s+/);
+  let matches = 0;
+  for (const group of groups) {
+    const name = group.querySelector('h2').textContent;
+    for (const item of group.querySelectorAll('article')) {
+      const text = (name + ' ' + item.textContent).toLowerCase();
+      item.hidden = (selected !== '全部' && selected !== name) ||
+        !terms.every(term => text.includes(term));
+      if (!item.hidden) matches++;
+    }
+    group.hidden = !group.querySelector('article:not([hidden])');
+  }
+  for (const button of filters.children) {
+    button.setAttribute('aria-pressed', button.textContent === selected);
+  }
+  count.textContent = matches ? '匹配 ' + matches + ' / ' + entries.length + ' 个场景' :
+    '未找到匹配项，点击全部重置';
+}
+
+for (const name of ['全部', ...groups.map(g => g.querySelector('h2').textContent)]) {
+  const button = document.createElement('button');
+  button.textContent = name;
+  button.onclick = () => {
+    selected = name;
+    search.value = '';
+    filter();
+    filters.parentElement.scrollIntoView();
+  };
+  filters.append(button);
+}
+
+for (const entry of entries) {
+  const prompt = entry.querySelector('pre code');
+  const button = document.createElement('button');
+  button.className = 'copy';
+  button.textContent = '复制提示词';
+  button.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(prompt.textContent.trimEnd());
+      button.textContent = '已复制';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(prompt);
+      const selection = getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = '已选中，请按 Ctrl+C';
+    }
+    setTimeout(() => button.textContent = '复制提示词', 2500);
+  };
+  entry.append(button);
+}
+search.oninput = filter;
+filter();
+</script>
+</html>

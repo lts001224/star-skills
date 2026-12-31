@@ -2,6 +2,18 @@
 
 用于软件测试和质量分析的 Codex 技能库。
 
+[使用手册与提示词](docs/使用手册.md) · [离线 HTML 手册](docs/使用手册.html)（下载后用浏览器打开，可搜索并复制单条提示词）
+
+编辑 `docs/使用手册.md` 后，在仓库根目录执行以下命令。首次生成需安装 Markdown 解析库，日常查阅无需安装依赖。
+
+```sh
+python -m pip install markdown-it-py==4.4.0
+python tools/build_manual.py
+python tools/build_manual.py --check
+```
+
+每个场景使用三级标题，归入对应二级标题，并附一个 text 代码块。将 Markdown 和生成的 HTML 一起提交。校验命令在两版不同步时返回非零退出码。
+
 ## V8.1 RC1 · 一个入口，按终端加载
 
 继续使用 `$star-automation-testing`。按指定终端选择 [Android](skills/star-automation-testing/references/mobile/android.md) 或 [微信小程序](skills/star-automation-testing/references/mobile/wechat.md)，仅执行时读取[移动运行说明](skills/star-automation-testing/references/mobile/run.md)。Web/API 使用原 Python 流程，移动命令需要 Node.js 22+。驱动不随 Skill 自动安装。
