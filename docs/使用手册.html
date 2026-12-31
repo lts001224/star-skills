@@ -11,8 +11,16 @@ header h1{margin:0}article ul{list-style:none;padding:0;font-size:14px;color:#45
 <main>
 <!-- Generated from docs/使用手册.md by tools/build_manual.py -->
 <header><h1>Star 自动化测试 · V9.0 RC1 使用手册</h1>
-<p>选择场景，复制对应提示词，替换〈占位内容〉。每次在新对话中只粘贴需要的那一段。</p>
+<p>选择一项任务，复制提示词，替换〈占位内容〉。新会话优先提供测试工程路径和模块名。只需设计时加上“不部署、不执行”。</p>
 </header>
+<details><summary>第一次使用</summary>
+<ul>
+<li>将仓库中 <code>skills/star-automation-testing</code> 整个目录放入 <code>%USERPROFILE%\.codex\skills\</code>。保留 scripts、assets、agents、scenarios 和 references。新会话用 <code>$star-automation-testing</code> 引用同一个 Skill。</li>
+<li>需求阶段可从“需求评审与手工用例”开始。有现成测试仓库先看“运行前检查”。已有 .star 清单时先看“项目索引与新会话恢复”。只有报告时直接搜“测试总结”。</li>
+<li>说明中的 APP 代表业务源码目录，QA 代表测试工程根目录，ID 是模块键，NEW 是尚不存在的输出目录。命令参数需要替换本地路径。Windows PowerShell 可设 <code>$skill = &quot;$HOME/.codex/skills/star-automation-testing&quot;</code>，例如 <code>python -X utf8 -I -B &quot;$skill/scripts/project.py&quot; list --root &quot;D:/qa&quot;</code>。Python 3.10+，其余依赖按任务安装。</li>
+<li>“AI 设计”需要结合文档和业务判断；“离线”不发送业务请求；“执行”需要已授权目标。仓库分析可能下载源码。不要把账号令牌、真实客户数据或未脱敏的日志写入提示词、映射或共享报告。</li>
+</ul>
+</details>
 <details><summary>如何限制读取范围</summary>
 <p>用 <code>$star-automation-testing</code> 指定 Skill，加上终端、动作、资料路径和输出要求。关键词是自然语言提示，命令参数才控制实际选测。提示词可以减少无关读取，无法强制限制文件访问或保证固定 Token 用量。</p>
 <p>先读 <code>SKILL.md</code>。下方路径均相对技能目录，列出当前任务优先读取的说明。复用已有项目时直接指定清单或用例。每次只复制一条，首次接入或异常排查时可能需要补读关联文件。</p>
@@ -20,8 +28,9 @@ header h1{margin:0}article ul{list-style:none;padding:0;font-size:14px;color:#45
 </details>
 <details><summary>验证情况和主要不足</summary>
 <ul>
+<li><strong>V9.0 RC1</strong>　31 项 Python、4 项移动离线测试和 10 项商城离线验证通过。商城 7 个模块、11 条既有规则。收藏 23 条手工用例中 7 条已核对脚本关联，含部分断言。其余 16 条尚未建立关联。本轮未重新执行商城业务回归。</li>
 <li><strong>API 与 Web</strong>　V8.0 商城历史验收全量 54/54、增量 23/23，质量结论为需评审。新项目仍需适配登录、环境、数据清理和断言。</li>
-<li><strong>移动端</strong>　V8.1 的 19 项 Python 测试和 4 项移动离线测试通过。Android 实际项目验收受 ADB 离线阻塞，微信服务端口按要求关闭。两端执行模板供环境就绪后使用。移动执行器按单会话顺序执行，首次失败后停止。</li>
+<li><strong>移动端</strong>　Android 实际项目验收受 ADB 离线阻塞，微信服务端口按要求关闭。两端执行模板供环境就绪后使用。移动执行器按单会话顺序执行，首次失败后停止。</li>
 <li><strong>覆盖与质量</strong>　登记规则决定统计范围。源码推断需业务确认。接口有响应也可能是错误响应。手工执行台账、完整需求覆盖和发布决策仍需人工维护。</li>
 <li><strong>扩展范围</strong>　iOS 原生、跨端自动串联、移动端 Git 增量选测、并发压测、视觉基线比对和缺陷平台双向同步尚需扩展。</li>
 </ul>
@@ -35,8 +44,44 @@ header h1{margin:0}article ul{list-style:none;padding:0;font-size:14px;color:#45
 </ul>
 </details>
 <nav><input type="search" aria-label="搜索功能" placeholder="搜索模块、关键词、文件或命令，例如 只分析、smoke、微信、P0"><div id="filters"></div><small id="count" aria-live="polite"></small></nav>
-<section><h2>接入</h2>
-<article><h3>项目索引与新会话恢复</h3>
+<section><h2>项目记忆</h2>
+<article><h3>首次建库与模块索引</h3>
+<p>已有 impact-rules.json 时按规则编号前缀分组，缺少映射时生成 core 草稿。拒绝覆盖已有 .star。核对 repo、architecture、modules。每个模块维护 summary、pending、rules、上游 depends、相对 APP 的 source 和相对 QA 的 qa。沿用已登记规则的文件、函数与 depends_on。默认只保存在本机。</p>
+<ul>
+<li><strong>调用关键词</strong>　建立知识库、初始化、项目档案、模块依赖</li>
+<li><strong>按需读取</strong>　<code>references/project.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>project.py init --root QA --repo APP</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。为〈测试工程〉和〈业务源码〉建立项目索引。复核模块边界、上游依赖、需求来源、测试夹具与待办，只建草稿，不改业务代码或执行测试。
+</code></pre>
+</article><article><h3>保存基线与过期检查</h3>
+<p>context 比较已登记内容的散列、脚本、配置、上游依赖和引擎。退出 0 表示可复用，1 为 new 或 stale，2 为阻塞。命中缓存仍核对文件。未归类的 Git 源码变化会提示；非 Git、忽略文件或测试工程新文件需要自行登记。变更列表最多显示十项，未归类路径最多五项。审核并更新摘要后重新获取 review_token，以同一模块范围写入 .star/baseline.json。无 --module 时检查全部。</p>
+<ul>
+<li><strong>调用关键词</strong>　缓存失效、增量分析、accept、review_token</li>
+<li><strong>按需读取</strong>　<code>references/project.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>project.py accept --root QA --module ID --token TOKEN</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。核对〈测试项目〉的〈模块〉变化，列旧结论和需重审项。复核后更新摘要、待办和基线；遇到未明变更保留原基线，不执行测试。
+</code></pre>
+</article><article><h3>建立用例与脚本映射</h3>
+<p>在 .star/project.json 对应模块设置 cases 为 QA 下的手工设计文件路径。links 按用例 ID 记录 tests、scope 和可选 impact。例如 <code>&quot;F14&quot;:{&quot;tests&quot;:[&quot;tests/test_favorite.py::test_duplicate&quot;],&quot;scope&quot;:&quot;仅验证重复提示&quot;,&quot;impact&quot;:&quot;FAV-01&quot;}</code>。保留 ID，核对实际断言。仅识别 pytest 顶层函数。孤立链接、重复节点、失效函数或越界路径会阻塞。</p>
+<ul>
+<li><strong>调用关键词</strong>　关联手工用例、links、断链检查、部分覆盖</li>
+<li><strong>按需读取</strong>　<code>references/project.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>project.py trace --root QA --module ID</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。为〈模块〉核对〈cases.json〉与现有 pytest 断言，保留编号，仅登记有依据的关联。列部分覆盖、未关联和未纳入增量计划的节点，不执行。
+</code></pre>
+</article><article><h3>从脚本反查需求与历史结果</h3>
+<p>--id 可给需求、手工规则、用例、影响规则编号或完整测试节点。省略时查看本模块所有用例。history 可在模块中指定。历史匹配要求项目名、干净源码提交、测试文件散列与可复用基线相符。historical 中 null 表示证据无法关联，空数组表示没有观察到结果。outside_plan 是该影响规则尚未选入的函数。</p>
+<ul>
+<li><strong>调用关键词</strong>　反查、historical、outside_plan、历史证据</li>
+<li><strong>按需读取</strong>　<code>references/project.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>project.py trace --root QA --module ID --id NODE --report impact.json</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。在〈测试项目〉按〈模块〉反查〈文件.py::test_函数〉关联需求及手工用例。用〈历史 impact.json〉核对历史记录，标明未证实项，禁止重跑。
+</code></pre>
+</article><article><h3>项目索引与新会话恢复</h3>
 <p>首次用 init 生成项目清单，按模块补充摘要、需求文件和依赖，核对后用 accept 保存。以后给出测试项目路径即可继续。项目资产保存在本机测试项目 .star/，默认忽略提交。共享前审查内容并重新配置源码路径。</p>
 <ul>
 <li><strong>调用关键词</strong>　建立索引、继续项目、复用分析、检查过期、恢复待办</li>
@@ -44,6 +89,15 @@ header h1{margin:0}article ul{list-style:none;padding:0;font-size:14px;color:#45
 <li><strong>执行入口或参数</strong>　<code>project.py context --root QA --module ID</code>，不清楚模块 ID 先用 list。</li>
 </ul>
 <pre><code class="language-text">使用 $star-automation-testing 继续〈测试项目路径〉的〈模块〉。复用已审核基线，只列变化、依赖和待办，暂不执行。
+</code></pre>
+</article><article><h3>商城实例：从新会话恢复收藏模块</h3>
+<p>已有本地商城索引的示例。模块 fav 会同时检查上游 detail。按 F14 可反查重复收藏断言，历史通过只说明旧批次。F20 的游客入口预期与详情登录拦截冲突，需产品确认。其他机器需先建立自己的索引，仓库不包含商城私有数据。</p>
+<ul>
+<li><strong>调用关键词</strong>　商城、fav、F14、沿用上次、节省 Token</li>
+<li><strong>按需读取</strong>　<code>references/project.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>project.py trace --root QA --module fav --id F14</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。在当前商城测试工程只恢复 fav 和必要上游。追溯 F14，列出 F20 的未决问题。只返回变更、断言缺口和待办，不重跑。
 </code></pre>
 </article><article><h3>需求到自动化追溯</h3>
 <p>在项目清单登记 cases.json 和经核对的 links。按模块内 ID 或 pytest 节点双向查找。脚本存在不代表断言完整，历史结果不作为本次通过。新文件、未登记依赖和需求语义仍需评审。</p>
@@ -54,12 +108,14 @@ header h1{margin:0}article ul{list-style:none;padding:0;font-size:14px;color:#45
 </ul>
 <pre><code class="language-text">使用 $star-automation-testing 在〈测试项目路径〉追溯〈模块〉的〈需求或用例编号〉，列自动化脚本、断言缺口和历史证据，不重跑。
 </code></pre>
-</article><article><h3>新项目调研</h3>
+</article></section>
+<section><h2>接入</h2>
+<article><h3>新项目调研</h3>
 <p>输入仓库地址，输出架构、接口与接入建议。默认入口针对默认分支，指定版本需另核对。</p>
 <ul>
 <li><strong>调用关键词</strong>　GitHub、只分析、架构、接口清单</li>
 <li><strong>按需读取</strong>　<code>scenarios/project-analysis.md</code>、<code>references/github.md</code></li>
-<li><strong>执行入口或参数</strong>　<code>github.py --analyze</code></li>
+<li><strong>执行入口或参数</strong>　<code>github.py URL --analyze</code></li>
 </ul>
 <pre><code class="language-text">使用 $star-automation-testing。只分析〈GitHub 地址〉，列技术栈、核心模块、外部依赖、接口和分阶段测试方案。记录提交号，不部署、不执行。
 入口后按需只读 scenarios/project-analysis.md、references/github.md。如需额外说明，只查当前任务相关段落。简要输出。
@@ -69,7 +125,7 @@ header h1{margin:0}article ul{list-style:none;padding:0;font-size:14px;color:#45
 <ul>
 <li><strong>调用关键词</strong>　Controller、Service、SQL、表关系</li>
 <li><strong>按需读取</strong>　<code>references/knowledge.md</code></li>
-<li><strong>执行入口或参数</strong>　<code>github.py --analyze</code></li>
+<li><strong>执行入口或参数</strong>　<code>github.py URL --analyze</code></li>
 </ul>
 <pre><code class="language-text">使用 $star-automation-testing。静态分析〈源码目录〉的〈模块〉，列路由、表、关联和业务规则候选，附文件行号，标出推断。禁止连接数据库。
 入口后按需只读 references/knowledge.md。如需额外说明，只查当前任务相关段落。简要输出。
@@ -79,7 +135,7 @@ header h1{margin:0}article ul{list-style:none;padding:0;font-size:14px;color:#45
 <ul>
 <li><strong>调用关键词</strong>　隔离部署、适配器、初始化、恢复</li>
 <li><strong>按需读取</strong>　<code>references/project-intake.md</code>、<code>references/github.md</code></li>
-<li><strong>执行入口或参数</strong>　<code>github.py · --resume</code></li>
+<li><strong>执行入口或参数</strong>　<code>github.py URL · 恢复时改用 github.py --resume WORK</code></li>
 </ul>
 <pre><code class="language-text">使用 $star-automation-testing。完整接入〈GitHub 地址〉，先审查启动入口和写入范围，在隔离环境运行已授权的核心流程。输出报告，遇到缺少依赖或适配器时列明阻塞。
 入口后按需只读 references/project-intake.md、references/github.md。如需额外说明，只查当前任务相关段落。简要输出。
@@ -89,7 +145,7 @@ header h1{margin:0}article ul{list-style:none;padding:0;font-size:14px;color:#45
 <ul>
 <li><strong>调用关键词</strong>　本地复用、已注册、local</li>
 <li><strong>按需读取</strong>　<code>references/adapters.md</code></li>
-<li><strong>执行入口或参数</strong>　<code>github.py --local</code></li>
+<li><strong>执行入口或参数</strong>　<code>github.py URL --local</code></li>
 </ul>
 <pre><code class="language-text">使用 $star-automation-testing。仅复用〈已注册本地项目〉，按本地已提交版本分析现有适配器和测试入口。只输出计划，不拉取、不运行。
 入口后按需只读 references/adapters.md。如需额外说明，只查当前任务相关段落。简要输出。
@@ -99,10 +155,46 @@ header h1{margin:0}article ul{list-style:none;padding:0;font-size:14px;color:#45
 <ul>
 <li><strong>调用关键词</strong>　Star Test Framework、pytest、init</li>
 <li><strong>按需读取</strong>　<code>references/onboarding.md</code></li>
-<li><strong>执行入口或参数</strong>　<code>star.py init</code></li>
+<li><strong>执行入口或参数</strong>　<code>star.py init NEW</code></li>
 </ul>
 <pre><code class="language-text">使用 $star-automation-testing。在〈新目录〉初始化 Star Test Framework 测试工程，说明目录和需要替换的示例，仅生成文件。
 入口后按需只读 references/onboarding.md。如需额外说明，只查当前任务相关段落。简要输出。
+</code></pre>
+</article><article><h3>静态站点与本地资源检查</h3>
+<p>符合静态适配条件时可核验根级 HTML、标题、正文、锚点及直接引用的本地资源。不会执行网页脚本；交互和动态渲染转 Web 流程。</p>
+<ul>
+<li><strong>调用关键词</strong>　静态站点、HTML、锚点、资源引用</li>
+<li><strong>按需读取</strong>　<code>references/github.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>github.py URL --output DIR</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。只在隔离环境检查〈静态仓库〉的 HTML、标题、锚点与本地资源，列出实际检查页面和未执行的动态交互。
+</code></pre>
+</article><article><h3>接入中断与恢复</h3>
+<p>默认从 STAR_PROJECTS、用户目录 .codex/star-qa.json 的 projects、用户目录 StarQA 依次选根目录。在 Star-Runs 下按批次查看 analysis.json、source、qa、run.log。退出 4 且 needs_adapter 时，单进程应用可审阅 qa/launch.json 与 qa/cases.json，限定回环只读 GET；多服务或有写入的项目需项目启动器、独立数据及回收。--resume 只接受未完成适配的批次。</p>
+<ul>
+<li><strong>调用关键词</strong>　needs_adapter、恢复接入、启动脚本</li>
+<li><strong>按需读取</strong>　<code>references/github.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>github.py --resume WORK</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。继续〈未完成适配目录〉。核对来源和依赖，补齐隔离启动、业务断言和清理。授权范围内恢复，说明阻塞及本轮证据。
+</code></pre>
+</article><article><h3>注册本地项目与构建指纹</h3>
+<p>从可信适配器目录读取项目配置，核对 repository、suite、include、tests、dependencies 的提交和 SHA-256。构建变化需重新验证。注册可选 contracts 后可给本地套件添加审核过的 GET。仅 --local 使用已注册的已提交 HEAD，--spec 与 --review 必须配对用于注册套件。</p>
+<ul>
+<li><strong>调用关键词</strong>　适配器、指纹、contracts、注册工程</li>
+<li><strong>按需读取</strong>　<code>references/adapters.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>github.py URL --local --spec SPEC --review REVIEW</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。审查〈本地测试工程〉与〈源码仓库〉的适配器、构建指纹、测试文件白名单和清理逻辑。仅生成注册草稿，不安装依赖或运行。
+</code></pre>
+</article><article><h3>复用 Star Test Framework 2.1.0</h3>
+<p>随包提供 wheel 和本机 HTTP 示例，示例验证正常 JSON 与 404。已有项目保留原测试入口。star-test.json 中 schema_version 为 1，配置 project、runner、isolation、profiles。runner 可选 pytest 或 project。可按需安装 mysql、browser、html、reports，浏览器需实际可用。</p>
+<ul>
+<li><strong>调用关键词</strong>　框架集成、wheel、已有 pytest、star-test.json</li>
+<li><strong>按需读取</strong>　<code>references/onboarding.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>star.py init NEW</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。检查〈现有 pytest 工程〉如何复用随包 wheel，保留现有入口，生成 star-test.json 和依赖调整建议，不运行样例或业务测试。
 </code></pre>
 </article></section>
 <section><h2>设计</h2>
@@ -121,7 +213,7 @@ header h1{margin:0}article ul{list-style:none;padding:0;font-size:14px;color:#45
 <ul>
 <li><strong>调用关键词</strong>　OpenAPI、必填、鉴权、接口用例</li>
 <li><strong>按需读取</strong>　<code>scenarios/api-testing.md</code>、<code>references/intake.md</code></li>
-<li><strong>执行入口或参数</strong>　<code>intake.py --spec</code></li>
+<li><strong>执行入口或参数</strong>　<code>intake.py --spec SPEC</code></li>
 </ul>
 <pre><code class="language-text">使用 $star-automation-testing。只分析〈OpenAPI 文件〉，列请求字段、认证、正常和异常边界场景及未解析项。输出设计草稿，不发请求。
 入口后按需只读 scenarios/api-testing.md、references/intake.md。如需额外说明，只查当前任务相关段落。简要输出。
@@ -141,10 +233,129 @@ header h1{margin:0}article ul{list-style:none;padding:0;font-size:14px;color:#45
 <ul>
 <li><strong>调用关键词</strong>　覆盖缺口、漏测、历史比较、草稿</li>
 <li><strong>按需读取</strong>　<code>references/gaps.md</code></li>
-<li><strong>执行入口或参数</strong>　<code>gaps.py · --previous</code></li>
+<li><strong>执行入口或参数</strong>　<code>gaps.py CURRENT --previous OLD --output NEW</code></li>
 </ul>
 <pre><code class="language-text">使用 $star-automation-testing。只读〈本轮运行目录〉和〈上轮目录〉，对比共同接口，列新增与移除，按 P0 优先生成补测草稿，另存〈新目录〉。
 入口后按需只读 references/gaps.md。如需额外说明，只查当前任务相关段落。简要输出。
+</code></pre>
+</article><article><h3>离线导入需求与接口文档</h3>
+<p>--requirements 可重复，接受 UTF-8 Markdown、TXT、DOCX 段落，可合并 --spec 和 --output DIR。JSON 直接读取，YAML 另需 PyYAML 6。design/index.html 展示候选，requirements.json 保存来源，operations.json 保存认证、参数、第一层字段、响应类型与必填键，notes.json 列解析限制。候选含缺失值、枚举、长度、整数以及前四个必填条件的组合。</p>
+<ul>
+<li><strong>调用关键词</strong>　DOCX、需求提取、文档对照、参数组合</li>
+<li><strong>按需读取</strong>　<code>references/intake.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>intake.py --requirements REQ --spec SPEC --output DIR</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。离线对照〈需求文件〉与〈接口规范〉，保留原文位置，列出字段、必填、身份、边界与冲突，不访问服务。
+</code></pre>
+</article><article><h3>独立自检与缺口复核</h3>
+<p>输入含 requirements、rules、cases 和可选 questions。需求用 id、module、text、source，规则用 id、req、text、status、risk、points。状态可选已确认、实现推断、待确认。用例填 id、rule、point、title、platform、type、priority、pre、data、steps、expected、cleanup、auto，可补 basis 和 note。auto 取是、否、部分、待确认。脚本检查同输入步骤重复、预期冲突与部分模糊预期。仅使用 Python 标准库。</p>
+<ul>
+<li><strong>调用关键词</strong>　cases.review.json、重复用例、冲突、漏测、必测点</li>
+<li><strong>按需读取</strong>　<code>references/test-design/output.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>cases.py cases.json</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。仅自检〈手工设计 JSON〉。按编号列漏测、失效关联、重复和模糊预期，保留原始文件，不执行测试。
+</code></pre>
+</article><article><h3>导出六张 Excel 工作表</h3>
+<p>使用安装了 openpyxl 3.1 的解释器。工作簿有筛选、冻结栏和执行状态下拉，默认未执行，可填通过、失败、阻塞或跳过。预期依据默认继承需求来源，可单独指定。拒绝覆盖同名 Excel。设计文件与接口 review.json 不通用。</p>
+<ul>
+<li><strong>调用关键词</strong>　xlsx、手工执行、Excel 导出、追溯矩阵</li>
+<li><strong>按需读取</strong>　<code>references/test-design/output.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>python -X utf8 -E &quot;$skill/scripts/cases.py&quot; cases.json --xlsx NEW.xlsx</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。将〈cases.json〉自检后导出到〈新 Excel 路径〉。保留待确认问题与未执行状态，核对表数、用例数和追溯矩阵。
+</code></pre>
+</article></section>
+<section><h2>用例专项规则</h2>
+<article><h3>等价类与边界值</h3>
+<p>找最小可计量单位 δ，明确开闭区间。对每个端点取端点及 ±δ，另取区间中值，合并重复值。长度确认字节/字符/去空格时机。缺字段、null、空串、空白、错类型分别看解析层和业务层；未定义响应单列疑问。固定其他合法条件，防止先触发别的校验。</p>
+<ul>
+<li><strong>调用关键词</strong>　必填、空值、长度、上下限</li>
+<li><strong>按需读取</strong>　<code>references/test-design/boundary.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>AI 设计 · 只加载命中规则</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。只为〈需求文件〉的〈功能〉设计等价类与边界值用例。给出具体边界数据和最小单位。 保留需求编号和预期依据，未定义项列为待确认，不执行。
+</code></pre>
+</article><article><h3>状态流转与判定表</h3>
+<p>画出起态 × 事件 → 终态，覆盖允许、禁止、重复、逆向及终态重入。用实际查询刷新确认终态和副作用次数。多条件时每行记录条件值、动作、结果；合并无关项并说明不可达组合。检查两条件同时失败时优先返回哪一项。</p>
+<ul>
+<li><strong>调用关键词</strong>　状态机、重复操作、组合条件</li>
+<li><strong>按需读取</strong>　<code>references/test-design/state.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>AI 设计 · 只加载命中规则</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。只为〈需求文件〉的〈功能〉设计状态流转与判定表用例。列起态、事件、终态和不可达组合。 保留需求编号和预期依据，未定义项列为待确认，不执行。
+</code></pre>
+</article><article><h3>权限与用户隔离</h3>
+<p>按匿名、会话过期、本人、其他账号、角色范围区分；只在授权隔离数据上设计。对同一对象分别核对列表、详情和变更可见性。页面跳转、HTTP 状态、业务码分开写，拒绝后复查双方记录和敏感字段。</p>
+<ul>
+<li><strong>调用关键词</strong>　角色、匿名、本人、会话过期</li>
+<li><strong>按需读取</strong>　<code>references/test-design/permission.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>AI 设计 · 只加载命中规则</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。只为〈需求文件〉的〈功能〉设计权限与用户隔离用例。对照两个隔离账号的操作前后状态。 保留需求编号和预期依据，未定义项列为待确认，不执行。
+</code></pre>
+</article><article><h3>数据一致性</h3>
+<p>明确权威数据源与可观察出口。成功时核对明细、汇总、关联记录与刷新后结果；失败时核对无残留或补偿。异步场景写观察期限与终态，期限不明列待确认。清理只恢复本例改动，记录基线。</p>
+<ul>
+<li><strong>调用关键词</strong>　数据库、持久化、刷新、补偿</li>
+<li><strong>按需读取</strong>　<code>references/test-design/consistency.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>AI 设计 · 只加载命中规则</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。只为〈需求文件〉的〈功能〉设计数据一致性用例。分开核对写入成功和失败后的查询结果。 保留需求编号和预期依据，未定义项列为待确认，不执行。
+</code></pre>
+</article><article><h3>并发与幂等</h3>
+<p>区分连续重试与同时提交。写明同一业务键、参与者、同步点、并行数与完成条件。核对每次响应、最终记录数和副作用次数；唯一约束只能说明记录上限，不能推断失败响应。考虑不同键相互独立。</p>
+<ul>
+<li><strong>调用关键词</strong>　并发提交、重试、唯一性</li>
+<li><strong>按需读取</strong>　<code>references/test-design/concurrency.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>AI 设计 · 只加载命中规则</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。只为〈需求文件〉的〈功能〉设计并发与幂等用例。明确同步点和最终副作用次数，不做压测。 保留需求编号和预期依据，未定义项列为待确认，不执行。
+</code></pre>
+</article><article><h3>异常与恢复</h3>
+<p>分别考虑提交前断网、提交后响应丢失、依赖超时和部分成功。写清隔离故障点、恢复方式、重试入口与可观察终态。避免将超时等同于业务失败。无故障注入条件时标注执行限制。</p>
+<ul>
+<li><strong>调用关键词</strong>　断网、依赖故障、超时</li>
+<li><strong>按需读取</strong>　<code>references/test-design/exception.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>AI 设计 · 只加载命中规则</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。只为〈需求文件〉的〈功能〉设计异常与恢复用例。区分请求未到达与响应丢失。 保留需求编号和预期依据，未定义项列为待确认，不执行。
+</code></pre>
+</article><article><h3>金额与舍入</h3>
+<p>确认币种、最小单位、精度、逐行或汇总舍入及优惠叠加顺序。用具体数字独立计算原价、折扣、应付及部分退款尾差；校验各项合计。缺规则时保留候选算法，不选定答案。</p>
+<ul>
+<li><strong>调用关键词</strong>　优惠、退款、币种、精度</li>
+<li><strong>按需读取</strong>　<code>references/test-design/money.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>AI 设计 · 只加载命中规则</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。只为〈需求文件〉的〈功能〉设计金额与舍入用例。给出计算过程和退款尾差。 保留需求编号和预期依据，未定义项列为待确认，不执行。
+</code></pre>
+</article><article><h3>时间与有效期</h3>
+<p>统一服务端时区和精度。设计开始与结束前一刻、当刻、后一刻，跨日及相关节假日。区分创建时间、支付时间、任务触发时间。用可控时钟，注明恢复和延迟容差。</p>
+<ul>
+<li><strong>调用关键词</strong>　时区、跨日、截止时间</li>
+<li><strong>按需读取</strong>　<code>references/test-design/time.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>AI 设计 · 只加载命中规则</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。只为〈需求文件〉的〈功能〉设计时间与有效期用例。覆盖生效和失效瞬间。 保留需求编号和预期依据，未定义项列为待确认，不执行。
+</code></pre>
+</article><article><h3>页面交互</h3>
+<p>按可见入口、初始态、加载、空态、错误恢复和刷新检查。核对禁用与重复点击、焦点及键盘操作、返回后状态。需要验证请求次数时说明观察工具，勿用按钮颜色推断写入。</p>
+<ul>
+<li><strong>调用关键词</strong>　Web、空态、焦点、刷新</li>
+<li><strong>按需读取</strong>　<code>references/test-design/ui.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>AI 设计 · 只加载命中规则</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。只为〈需求文件〉的〈功能〉设计页面交互用例。列可见反馈和观察方式。 保留需求编号和预期依据，未定义项列为待确认，不执行。
+</code></pre>
+</article><article><h3>移动端特有行为</h3>
+<p>只选目标端。Android 核对权限拒绝及恢复、后台返回、进程重建、系统返回键；微信小程序核对授权取消、分享入口、冷启动与页面栈。对有写入的中断场景复查恢复后是否重复提交。记录版本和设备条件，区分模拟与真机。</p>
+<ul>
+<li><strong>调用关键词</strong>　Android、微信小程序、后台恢复</li>
+<li><strong>按需读取</strong>　<code>references/test-design/mobile.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>AI 设计 · 只加载命中规则</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。只为〈需求文件〉的〈功能〉设计移动端特有行为用例。仅考虑〈指定终端〉，写明版本和前置条件。 保留需求编号和预期依据，未定义项列为待确认，不执行。
 </code></pre>
 </article></section>
 <section><h2>API 与 Web</h2>
@@ -153,7 +364,7 @@ header h1{margin:0}article ul{list-style:none;padding:0;font-size:14px;color:#45
 <ul>
 <li><strong>调用关键词</strong>　inspect、plan、分组、仅计划</li>
 <li><strong>按需读取</strong>　<code>references/project-run.md</code></li>
-<li><strong>执行入口或参数</strong>　<code>star.py inspect / plan</code></li>
+<li><strong>执行入口或参数</strong>　<code>star.py inspect QA · star.py plan QA --profile smoke</code></li>
 </ul>
 <pre><code class="language-text">使用 $star-automation-testing。只检查〈测试工程〉的清单和 smoke 分组，输出拟用命令及环境要求，不收集 pytest、不启动项目。
 入口后按需只读 references/project-run.md。如需额外说明，只查当前任务相关段落。简要输出。
@@ -163,7 +374,7 @@ header h1{margin:0}article ul{list-style:none;padding:0;font-size:14px;color:#45
 <ul>
 <li><strong>调用关键词</strong>　GET、已审阅、测试环境、Bearer</li>
 <li><strong>按需读取</strong>　<code>references/intake.md</code></li>
-<li><strong>执行入口或参数</strong>　<code>intake.py --target · --review</code></li>
+<li><strong>执行入口或参数</strong>　<code>intake.py --target URL --review FILE</code></li>
 </ul>
 <pre><code class="language-text">使用 $star-automation-testing。在〈已授权测试地址〉只执行〈review.json〉已审阅的只读 GET。复用现有认证，核对业务字段，输出失败证据并脱敏。
 入口后按需只读 references/intake.md。如需额外说明，只查当前任务相关段落。简要输出。
@@ -173,7 +384,7 @@ header h1{margin:0}article ul{list-style:none;padding:0;font-size:14px;color:#45
 <ul>
 <li><strong>调用关键词</strong>　api、HTTP、接口断言、查库</li>
 <li><strong>按需读取</strong>　<code>references/project-run.md</code></li>
-<li><strong>执行入口或参数</strong>　<code>star.py run --profile api</code></li>
+<li><strong>执行入口或参数</strong>　<code>star.py run QA --profile api</code></li>
 </ul>
 <pre><code class="language-text">使用 $star-automation-testing。在〈测试工程〉隔离环境只跑 API 分组，先核对选中范围。复用已有数据夹具，汇总状态码、业务断言和清理结果。
 入口后按需只读 references/project-run.md。如需额外说明，只查当前任务相关段落。简要输出。
@@ -187,6 +398,15 @@ header h1{margin:0}article ul{list-style:none;padding:0;font-size:14px;color:#45
 </ul>
 <pre><code class="language-text">使用 $star-automation-testing。在〈测试工程〉只执行接口冒烟，排除 UI。复用已有用例和环境准备流程。零匹配时停止，仅给统计、失败原因和报告路径。
 入口后按需只读 references/project-run.md、scenarios/smoke-testing.md。如需额外说明，只查当前任务相关段落。简要输出。
+</code></pre>
+</article><article><h3>端到端冒烟与自定义分组</h3>
+<p>smoke 可和 api、ui 或 e2e 组合，e2e 可和 api 或 ui 组合。组合要求两组都是标准 -m 标记，api 组合额外排除 ui。smoke 与 e2e 相交仍可能包含浏览器。自定义参数可单独选择原分组，不能强行叠加。plan 不收集用例，不提供真实选中数。</p>
+<ul>
+<li><strong>调用关键词</strong>　冒烟链路、组合标记、自定义 profile</li>
+<li><strong>按需读取</strong>　<code>scenarios/smoke-testing.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>star.py plan QA --profile smoke --layer e2e</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。只为〈测试工程〉检查 smoke 和 e2e 的交集配置。列可能涉及的测试层次和拟执行参数，不收集或运行。
 </code></pre>
 </article><article><h3>浏览器冒烟</h3>
 <p>精确选择 smoke and ui。没有符合条件的用例时报告未执行。</p>
@@ -223,29 +443,56 @@ header h1{margin:0}article ul{list-style:none;padding:0;font-size:14px;color:#45
 <ul>
 <li><strong>调用关键词</strong>　full、完整回归、全套用例</li>
 <li><strong>按需读取</strong>　<code>references/project-run.md</code></li>
-<li><strong>执行入口或参数</strong>　<code>star.py run --profile full</code></li>
+<li><strong>执行入口或参数</strong>　<code>star.py run QA --profile full</code></li>
 </ul>
 <pre><code class="language-text">使用 $star-automation-testing。对〈测试工程〉明确执行 full 全量回归。核验构建和隔离环境，按本轮 run_id 核对 JUnit、失败、跳过和清理。
 入口后按需只读 references/project-run.md。如需额外说明，只查当前任务相关段落。简要输出。
 </code></pre>
+</article><article><h3>依赖诊断与运行器选择</h3>
+<p>inspect 只读清单。doctor 调用项目解释器检查框架和依赖，未安装项可能显示 null。plan 只列命令、工作目录与隔离策略。默认项目 .venv，--python 指定解释器。project 运行器默认 scripts/run_local.py，--adapter 仅可选项目内 Python 文件。ephemeral 是临时环境，managed、read-only 运行前需核准目标并传 --confirmed-target。</p>
+<ul>
+<li><strong>调用关键词</strong>　doctor、解释器、依赖版本、隔离策略</li>
+<li><strong>按需读取</strong>　<code>references/project-run.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>star.py doctor QA --python PYTHON</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。为〈测试工程〉检查解释器、框架依赖、项目入口和隔离设置，输出可用分组及阻塞项，不收集 pytest 或启动应用。
+</code></pre>
+</article><article><h3>接口鉴权与只读契约</h3>
+<p>从 review-draft.json 另存 review.json，每例指定 id、operation、status、fields 或 contains。可不提供规范，直接使用审阅结果。目标含 API 前缀，仅 HTTPS 或本机回环 HTTP。认证可选 none、basic、bearer、cookie、api-key，凭据来自 STAR_AUTH_VALUE，后两者用 --name 指定名称。各例会话独立，不自动刷新或跟随重定向。</p>
+<ul>
+<li><strong>调用关键词</strong>　已有服务、Cookie、Bearer、Basic、API Key、字段断言</li>
+<li><strong>按需读取</strong>　<code>references/intake.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>intake.py --target URL --review FILE --auth bearer</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。只核验〈review.json〉的只读 GET 和业务预期，列认证与前置要求。不要展示凭据，不连接服务。
+</code></pre>
+</article><article><h3>数据驱动与测试后清理</h3>
+<p>框架提供 HttpClient、expect_json、load_cases、authenticated、loopback_ports、launch_browser 和 isolated_page。按身份分离会话、按用例生成数据，MySQL 默认禁写。项目可通过 run_suite 的 verify 回调核验恢复；需由项目实现业务 SQL、fixture 清理和页面定位。</p>
+<ul>
+<li><strong>调用关键词</strong>　fixture、数据库断言、数据工厂、Playwright、回滚</li>
+<li><strong>按需读取</strong>　<code>references/onboarding.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>项目适配 · run_suite / verify</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。审查〈测试工程〉的测试数据、账号隔离、页面对象和失败清理路径，指出可能残留的数据与可复用夹具，不连接数据库。
+</code></pre>
 </article></section>
 <section><h2>增量与报告</h2>
 <article><h3>Git 增量选测</h3>
-<p>仅支持已映射的 pytest 顶层函数，静态检查两个提交。未登记依赖及工作区改动需单独分析。</p>
+<p>仅支持已映射的 pytest 顶层函数，静态检查两个提交。支持 Java、JS、TS、Python 新增条件提示，删除分支和未登记依赖需复核。重命名按删除和新增处理。仅比较 Git 提交，工作区未提交内容需另查。</p>
 <ul>
 <li><strong>调用关键词</strong>　提交差异、depends_on、影响范围</li>
 <li><strong>按需读取</strong>　<code>scenarios/regression-testing.md</code>、<code>references/impact.md</code></li>
-<li><strong>执行入口或参数</strong>　<code>impact.py plan</code></li>
+<li><strong>执行入口或参数</strong>　<code>impact.py plan --repo APP --root QA --mapping MAP --base BASE --target TARGET --output NEW</code></li>
 </ul>
 <pre><code class="language-text">使用 $star-automation-testing。对〈业务仓库〉从〈基准提交〉到〈目标提交〉只做影响分析。复用〈测试仓库〉的 impact-rules.json，列直接影响、下游规则、节点、缺口和未映射文件。
 入口后按需只读 scenarios/regression-testing.md、references/impact.md。如需额外说明，只查当前任务相关段落。简要输出。
 </code></pre>
 </article><article><h3>执行增量回归</h3>
-<p>要求临时隔离环境、支持节点透传的运行器及已核实构建提交。真实构建来源需人工或流水线核验。</p>
+<p>要求临时隔离环境、支持节点透传的运行器及已核实构建提交。可用 --python 指定解释器。选中参数化函数会运行其全部实例。无节点即停止。计划和运行各用新目录，核对 impact.md、impact.json、knowledge.json 和 quality.html。真实构建来源需人工或流水线核验。</p>
 <ul>
 <li><strong>调用关键词</strong>　选定节点、按变更回归、P0</li>
 <li><strong>按需读取</strong>　<code>references/impact.md</code>、<code>references/quality.md</code></li>
-<li><strong>执行入口或参数</strong>　<code>impact.py run · --built-commit</code></li>
+<li><strong>执行入口或参数</strong>　<code>impact.py run --repo APP --root QA --mapping MAP --base BASE --target TARGET --output NEW --built-commit FULL_SHA</code></li>
 </ul>
 <pre><code class="language-text">使用 $star-automation-testing。按〈基准提交〉到〈目标提交〉的变化在〈测试工程〉先生成计划，核对目标构建后只运行选中节点，输出 P0 证据、缺失参数和 quality.html。
 入口后按需只读 references/impact.md、references/quality.md。如需额外说明，只查当前任务相关段落。简要输出。
@@ -255,10 +502,19 @@ header h1{margin:0}article ul{list-style:none;padding:0;font-size:14px;color:#45
 <ul>
 <li><strong>调用关键词</strong>　只读、run_id、JUnit、失败归因</li>
 <li><strong>按需读取</strong>　<code>scenarios/quality-report.md</code>、<code>references/contract.md</code></li>
-<li><strong>执行入口或参数</strong>　<code>star.py summary · 最近一次</code></li>
+<li><strong>执行入口或参数</strong>　<code>star.py summary QA · 最近一次</code></li>
 </ul>
 <pre><code class="language-text">使用 $star-automation-testing。只读〈本轮报告目录〉，核对 run_id、退出码和 JUnit。列通过、失败、错误、跳过、调用分母和遗留风险。仅在失败时读取相关日志片段。
 入口后按需只读 scenarios/quality-report.md、references/contract.md。如需额外说明，只查当前任务相关段落。简要输出。
+</code></pre>
+</article><article><h3>接口调用覆盖与未调用清单</h3>
+<p>按 routes.json 声明的方法和路径模板核算，{id} 匹配一个非空路径段。以 Star HttpClient 收到响应的清单接口去重，预期错误响应也计调用。浏览器请求不自动计入。核对 summary.json 的 routes、知识目录中的 gaps.json 和未声明调用，不用调用率推算用例或业务通过率。</p>
+<ul>
+<li><strong>调用关键词</strong>　routes.json、接口覆盖率、未调用、接口分母</li>
+<li><strong>按需读取</strong>　<code>references/adapters.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>查看 summary.json、routes.json 与 knowledge/gaps.json</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。只读〈运行目录〉，说明接口调用分子、分母、模板匹配与未调用清单，单列浏览器和无证据项，不执行补测。
 </code></pre>
 </article><article><h3>业务质量评审</h3>
 <p>覆盖分母为已登记且本轮选中的场景。源码推断、未映射文件和待审条件需复核。</p>
@@ -270,6 +526,42 @@ header h1{margin:0}article ul{list-style:none;padding:0;font-size:14px;color:#45
 <pre><code class="language-text">使用 $star-automation-testing。只读〈impact.json〉的 quality 与相关规则，列 P0 缺证、未关闭缺陷、未确认预期和准入建议，注明统计分母。
 入口后按需只读 references/quality.md。如需额外说明，只查当前任务相关段落。简要输出。
 </code></pre>
+</article><article><h3>规则快照、参数与缺陷跟踪</h3>
+<p>配置 basis、reference、depends_on、checks、design_spec、defects。正式依据用 confirmed，默认 inferred。参数化场景按 parameter 登记；整数、状态和判定表可展开设计候选。--previous 使用同源 knowledge.json 或旧规则对比增删改。关联缺陷和回归函数随规则入选，未关闭缺陷按默认策略阻塞。</p>
+<ul>
+<li><strong>调用关键词</strong>　规则版本、参数化、缺陷、质量门禁、历史比较</li>
+<li><strong>按需读取</strong>　<code>references/quality.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>impact.py plan --repo APP --root QA --mapping MAP --base BASE --target TARGET --output NEW --previous OLD</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。对比〈两版业务规则〉，列新增、变更、删除、参数缺证与未关闭缺陷。只生成计划和评审建议，不执行测试。
+</code></pre>
+</article><article><h3>源码候选与业务证据核验</h3>
+<p>对标准 src/main/java 用 javac 静态解析控制器、ServiceImpl 条件分支、注解和限值常量。可用 STAR_JDK。核对 knowledge/index.html、test_matrix.json、gaps.json、review_queue.json。适配器 rules 把源码定位关联到 JUnit 名称，需唯一匹配、常量一致且相应用例通过。自动候选不算已确认规则。</p>
+<ul>
+<li><strong>调用关键词</strong>　Spring、SQL、源码锚点、业务覆盖、候选评审</li>
+<li><strong>按需读取</strong>　<code>references/knowledge.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>github.py URL --analyze</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。核对〈历史运行目录〉中的候选、接口清单与真实断言。列源码定位冲突、未验证条件和缺失证据，不重跑。
+</code></pre>
+</article><article><h3>跨批次接口差异与补测文件</h3>
+<p>只比较两个有效运行目录共同接口的调用变化，清单增删另列。可选批准文件需匹配 repository、commit、cases，按需附 scenarios。只为仍在缺口中、有 evidence 和 read_only=true 的已审阅 GET 生成 pending/review.json、reviewed_get.py 和 reviewed.json。plan.json、drafts.json 与 comparison.json 供审阅。</p>
+<ul>
+<li><strong>调用关键词</strong>　comparison.json、未调用接口、approved、只读补测</li>
+<li><strong>按需读取</strong>　<code>references/gaps.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>gaps.py CURRENT --previous OLD --approved FILE --output NEW</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。只比较〈本轮〉与〈上轮〉，按〈审阅文件〉生成隔离待执行 GET。分列接口变化和规则缺口，不执行请求。
+</code></pre>
+</article><article><h3>识别旧报告与异常退出</h3>
+<p>对比运行前后的 run_id，核对 status、exit_code、pytest_exit_code、duration_seconds、tests.problems、verification 和 junit。running、无新 ID、启动或清理失败时不沿用旧结果。标准框架退出 0 仍可有跳过，1 未通过，2–4 为中断或错误，5 为未选中或全跳过。增量执行返回 4 也可能是映射、证据或跳过问题，应读 quality.verdict。</p>
+<ul>
+<li><strong>调用关键词</strong>　JUnit、失败分类、运行标识、空跑、退出码</li>
+<li><strong>按需读取</strong>　<code>references/contract.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>star.py summary QA</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。核对〈指定批次〉的唯一标识、JUnit、退出码与清理证据，区分失败、环境错误、跳过、空跑和旧报告，只读原始产物。
+</code></pre>
 </article></section>
 <section><h2>移动端</h2>
 <article><h3>Android 设计与计划</h3>
@@ -277,17 +569,17 @@ header h1{margin:0}article ul{list-style:none;padding:0;font-size:14px;color:#45
 <ul>
 <li><strong>调用关键词</strong>　Android 原生、APK、Appium、仅计划</li>
 <li><strong>按需读取</strong>　<code>references/mobile/android.md</code></li>
-<li><strong>执行入口或参数</strong>　<code>mobile.mjs plan android</code></li>
+<li><strong>执行入口或参数</strong>　<code>node scripts/mobile.mjs plan android --suite FILE --profile smoke</code></li>
 </ul>
 <pre><code class="language-text">使用 $star-automation-testing。只加载 Android 说明，按〈Manifest 与页面资源〉设计〈流程〉的 smoke 用例，保存 android.json 并校验计划，不连接设备。
 入口后按需只读 references/mobile/android.md。如需额外说明，只查当前任务相关段落。简要输出。
 </code></pre>
 </article><article><h3>Android 执行</h3>
-<p>需 Node.js 22+、ADB、已安装测试包和本机 Appium。支持点击、输入、可见元素和文本断言。系统弹窗、WebView 和跨应用流程需另适配。</p>
+<p>套件含 serial、package、activity 和 cases。selector 用 id:完整资源ID 或 accessibility id:描述。本机端口默认 4723，可设 STAR_APPIUM_PORT。不会安装 APK 或重置应用。需 Node.js 22+、ADB、已安装测试包和本机 Appium。支持点击、输入、可见元素和文本断言。系统弹窗、WebView 和跨应用流程需另适配。</p>
 <ul>
 <li><strong>调用关键词</strong>　Android、ADB、UiAutomator2、smoke</li>
 <li><strong>按需读取</strong>　<code>references/mobile/android.md</code>、<code>references/mobile/run.md</code></li>
-<li><strong>执行入口或参数</strong>　<code>mobile.mjs doctor / run android</code></li>
+<li><strong>执行入口或参数</strong>　<code>node scripts/mobile.mjs run android --suite FILE --profile smoke --confirmed --output NEW</code></li>
 </ul>
 <pre><code class="language-text">使用 $star-automation-testing。在〈授权设备序列号〉上只执行〈android.json〉的 smoke。先检查 ADB、包名和 Appium。失败即停，输出步骤号、未执行用例和报告目录。
 入口后按需只读 references/mobile/android.md、references/mobile/run.md。如需额外说明，只查当前任务相关段落。简要输出。
@@ -297,17 +589,17 @@ header h1{margin:0}article ul{list-style:none;padding:0;font-size:14px;color:#45
 <ul>
 <li><strong>调用关键词</strong>　微信小程序、WXML、app.json、仅计划</li>
 <li><strong>按需读取</strong>　<code>references/mobile/wechat.md</code></li>
-<li><strong>执行入口或参数</strong>　<code>mobile.mjs plan wechat</code></li>
+<li><strong>执行入口或参数</strong>　<code>node scripts/mobile.mjs plan wechat --suite FILE --profile smoke</code></li>
 </ul>
 <pre><code class="language-text">使用 $star-automation-testing。只读〈小程序〉的 app.json 和〈页面〉WXML、事件逻辑，设计 smoke 用例，保存 wechat.json 并校验选取范围。保持工具端口关闭。
 入口后按需只读 references/mobile/wechat.md。如需额外说明，只查当前任务相关段落。简要输出。
 </code></pre>
 </article><article><h3>微信小程序执行</h3>
-<p>需 Node.js 22+、miniprogram-automator、已打开目标项目和获准使用的自动化端口。支持页面路径、节点存在、点击、输入和文本。</p>
+<p>套件含 port、start 与 cases。检查起始页和 AppID，复用已有开发工具窗口，结束只断开。需 Node.js 22+、miniprogram-automator、已打开目标项目和获准使用的自动化端口。支持页面路径、节点存在、点击、输入和文本。</p>
 <ul>
 <li><strong>调用关键词</strong>　微信开发者工具、wechat、页面跳转</li>
 <li><strong>按需读取</strong>　<code>references/mobile/wechat.md</code>、<code>references/mobile/run.md</code></li>
-<li><strong>执行入口或参数</strong>　<code>mobile.mjs doctor / run wechat</code></li>
+<li><strong>执行入口或参数</strong>　<code>node scripts/mobile.mjs run wechat --suite FILE --profile smoke --confirmed --output NEW</code></li>
 </ul>
 <pre><code class="language-text">使用 $star-automation-testing。仅在〈已授权且已开启的测试端口〉连接目标小程序，核对起始页面后执行〈wechat.json〉的 smoke。端口关闭则报告阻塞，保持原设置。
 入口后按需只读 references/mobile/wechat.md、references/mobile/run.md。如需额外说明，只查当前任务相关段落。简要输出。
@@ -321,6 +613,15 @@ header h1{margin:0}article ul{list-style:none;padding:0;font-size:14px;color:#45
 </ul>
 <pre><code class="language-text">使用 $star-automation-testing。只读〈移动报告目录〉的 summary.json 和 junit.xml。按终端列执行状态、失败步骤、阻塞、剩余用例和清理状态。
 入口后直接读指定结果，如需额外说明，只查当前任务相关段落。简要输出。
+</code></pre>
+</article><article><h3>标签筛选、环境预检与步骤协议</h3>
+<p>Node.js 22+。PLATFORM 取 android 或 wechat。plan 离线校验，换为 doctor 检查依赖与端口，run 还要 --confirmed --output NEW。按 tags 精确筛选；零匹配停止。每例有唯一 id，可附 rule。tap、input、exists、text 分别点击、覆盖输入、检查元素、精确匹配文本；微信另有 page。末步需断言。返回 0 通过、1 步骤失败、3 阻塞。首个失败后停止，驱动断开不保证数据清理。</p>
+<ul>
+<li><strong>调用关键词</strong>　移动端、tags、doctor、步骤、失败即停</li>
+<li><strong>按需读取</strong>　<code>references/mobile/run.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>node scripts/mobile.mjs plan PLATFORM --suite FILE --profile smoke</code></li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。只离线校验〈平台〉的〈suite JSON〉及〈标签〉，检查起始条件、末步断言和预期选中 ID，不开端口或设备会话。
 </code></pre>
 </article></section>
 </main>
