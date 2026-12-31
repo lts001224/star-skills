@@ -2,6 +2,15 @@
 
 用于软件测试和质量分析的 Codex 技能库。
 
+## V8.1 RC1 · 一个入口，按终端加载
+
+继续使用 `$star-automation-testing`。按指定终端选择 [Android](skills/star-automation-testing/references/mobile/android.md) 或 [微信小程序](skills/star-automation-testing/references/mobile/wechat.md)，仅执行时读取[移动运行说明](skills/star-automation-testing/references/mobile/run.md)。Web/API 使用原 Python 流程，移动命令需要 Node.js 22+。驱动不随 Skill 自动安装。
+
+- “针对 Android 设计登录冒烟用例，输出 JSON 和计划，不连设备。”
+- “在已授权的微信开发者工具测试项目运行 smoke，给我失败步骤和未执行列表。”
+
+移动端输出独立的 JSON 与 JUnit。当前覆盖单会话基础交互，未接入 iOS、跨端编排或移动端 Git 增量选测。协议模拟验证不替代真实设备验收。
+
 ## V8.0 RC1 · 本地候选版
 
 用 `$star-automation-testing` 加项目和目标即可调用。[八个场景与示例](skills/star-automation-testing/SKILL.md) 支持分开分析、设计、生成、执行和汇总。[增量回归](skills/star-automation-testing/references/impact.md) 依据项目维护的规则映射选择测试函数，并核对 JUnit。首次建立映射和业务断言仍需评审。
