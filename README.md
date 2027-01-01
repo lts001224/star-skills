@@ -14,6 +14,10 @@ python tools/build_manual.py --check
 
 每个场景使用三级标题，归入对应二级标题，并附一个 text 代码块。将 Markdown 和生成的 HTML 一起提交。校验命令在两版不同步时返回非零退出码。
 
+## V9.0 RC2 · 项目记忆自动选择
+
+按[保存策略](skills/star-automation-testing/references/lifecycle.md)区分长期项目、已有项目和临时任务。意图不明确时只问一次。支持按 ID 合并手工设计增量并另存新版本。
+
 ## V9.0 RC1 · 项目复用与需求追溯
 
 仍使用一个 `$star-automation-testing`。在测试项目建立本地 `.star/`，按模块恢复摘要和待办，核对输入变更，按 ID 追溯手工设计、pytest 节点及历史记录。见[项目索引说明](skills/star-automation-testing/references/project.md)。基线仅表示已记录的分析范围，业务结论需要复核。

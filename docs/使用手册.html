@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Star 自动化测试 · V9.0 RC1 使用手册</title>
+<title>Star 自动化测试 · V9.0 RC2 使用手册</title>
 <style>
 *{box-sizing:border-box}body{background:#f1f5f7;color:#162e40;font:16px/1.65 system-ui,"Microsoft YaHei";margin:0}main{max-width:990px;padding:32px 20px 80px;margin:auto}header{background:#102f40;color:white;padding:26px 30px;border-radius:18px}header small{color:#99dfd5;letter-spacing:1.5px}h1{font-size:clamp(23px,4vw,34px);margin:6px 0}h2{font-size:20px;margin:22px 0 10px}p{margin:6px 0}header p{color:#e2eef2}details,article{background:white;border:1px solid #dce6ea;border-radius:14px;margin:12px 0;padding:16px 22px}summary{cursor:pointer;font-weight:650}li{margin:6px 0}ul{padding-left:20px}nav{background:#f1f5f7;padding:12px 0 6px;position:sticky;top:0}input,button{font:inherit;border:1px solid #ccd9de;background:white;color:inherit;border-radius:9px;padding:7px 13px}input{width:100%;padding:11px 14px}button{cursor:pointer;font-size:14px;margin:7px 5px 0 0}button:hover{border-color:#09695d}button[aria-pressed=true],.copy{background:#07695e;color:white;border-color:#07695e}small,.hint{color:#506779;font-size:14px}.key{color:#07695e;font-weight:600}h3{margin:0 0 5px;font-size:19px}pre{font:15px/1.75 system-ui;white-space:pre-wrap;background:#eef6f5;border-left:3px solid #559e97;padding:12px 14px;margin:10px 0 2px;user-select:all}code,article,pre{overflow-wrap:anywhere}code{font-size:14px}article small{display:block}a{color:#075f76}footer{margin-top:25px}@media(max-width:580px){nav{position:static}main{padding:12px}article,header{padding:15px}}@media print{nav,button{display:none}article{break-inside:avoid}body{background:white}}
 
@@ -10,7 +10,7 @@ header h1{margin:0}article ul{list-style:none;padding:0;font-size:14px;color:#45
 </style>
 <main>
 <!-- Generated from docs/使用手册.md by tools/build_manual.py -->
-<header><h1>Star 自动化测试 · V9.0 RC1 使用手册</h1>
+<header><h1>Star 自动化测试 · V9.0 RC2 使用手册</h1>
 <p>选择一项任务，复制提示词，替换〈占位内容〉。新会话优先提供测试工程路径和模块名。只需设计时加上“不部署、不执行”。</p>
 </header>
 <details><summary>第一次使用</summary>
@@ -45,7 +45,25 @@ header h1{margin:0}article ul{list-style:none;padding:0;font-size:14px;color:#45
 </details>
 <nav><input type="search" aria-label="搜索功能" placeholder="搜索模块、关键词、文件或命令，例如 只分析、smoke、微信、P0"><div id="filters"></div><small id="count" aria-live="polite"></small></nav>
 <section><h2>项目记忆</h2>
-<article><h3>首次建库与模块索引</h3>
+<article><h3>自动选择是否建库</h3>
+<p>只在明确的项目范围内使用记忆。长期维护时自动建库，无源码也可以使用独立测试目录。已有项目默认复用。临时、一次性或明确不建库优先跳过。只导出、自检或查看报告不会建库。无库且意图不清时，同一任务只问一次，未答不保存。临时决定不会跨会话留档。用户语义由 AI 判断，脚本按意图和项目索引选择分支。</p>
+<ul>
+<li><strong>调用关键词</strong>　长期维护、临时、已有项目、只用本次文档</li>
+<li><strong>按需读取</strong>　<code>references/lifecycle.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>lifecycle.py --root QA --intent long --module ID</code>，源码独立时加 --repo APP。默认 auto，temporary 不访问项目。多模块未指定 ID 时只返回清单。</li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。〈项目名〉要长期维护。根据〈需求文件〉设计手工用例，自检并导出 Excel，记录本次结论和待确认项，不执行测试。
+</code></pre>
+</article><article><h3>只更新变动的需求和用例</h3>
+<p>先按模块恢复。脚本用 --document 登记 QA 内需求，--summary 更新摘要，--pending 替换完整待办。首次用 --cases 指向项目内已生成的完整设计。后续 --delta 指定相对 QA 的补丁，按 ID 合并 requirements、rules、cases，questions 追加去重。数组字段整体替换。新版本不覆盖旧文件。删除、断链或变更已映射的需求、规则和用例需要复核关联。未审核的变更不可自动确认为新基线。</p>
+<ul>
+<li><strong>调用关键词</strong>　增量更新、复用用例、变更合并、保留编号</li>
+<li><strong>按需读取</strong>　<code>references/lifecycle.md</code></li>
+<li><strong>执行入口或参数</strong>　<code>lifecycle.py --root QA --module ID --record --delta patch.json --cases next/cases.json</code>。补丁示例 <code>{&quot;cases&quot;:[{&quot;id&quot;:&quot;C1&quot;,&quot;note&quot;:&quot;补充退款说明&quot;}]}</code>。</li>
+</ul>
+<pre><code class="language-text">使用 $star-automation-testing。继续〈测试工程〉的〈模块〉，只处理〈本次需求变化〉。保留历史编号和脚本关联，合并后自检，只返回变更、待复核项和文件路径。
+</code></pre>
+</article><article><h3>首次建库与模块索引</h3>
 <p>已有 impact-rules.json 时按规则编号前缀分组，缺少映射时生成 core 草稿。拒绝覆盖已有 .star。核对 repo、architecture、modules。每个模块维护 summary、pending、rules、上游 depends、相对 APP 的 source 和相对 QA 的 qa。沿用已登记规则的文件、函数与 depends_on。默认只保存在本机。</p>
 <ul>
 <li><strong>调用关键词</strong>　建立知识库、初始化、项目档案、模块依赖</li>
